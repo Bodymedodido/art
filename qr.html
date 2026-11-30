@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Sign Maker</title>
+<style>
+@font-face { font-family: "InterLocal"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #000; color: #fff; font: 500 16px/1.5 "InterLocal", "Helvetica Neue", Arial, sans-serif; padding: 24px 16px 48px; }
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 32px; }
+@media (min-width: 860px) { main { grid-template-columns: 1fr 420px; align-items: start; } }
+h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; line-height: .9; margin-bottom: 24px; }
+label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; margin: 20px 0 8px; }
+select, input, button { width: 100%; font: inherit; font-weight: 800; padding: 12px 14px; border: 2px solid #fff; background: #000; color: #fff; border-radius: 0; }
+button { background: #fff; color: #000; cursor: pointer; margin-top: 24px; text-transform: uppercase; }
+button:disabled { opacity: .4; cursor: default; }
+#note { margin-top: 16px; border-left: 6px solid #fff; padding-left: 14px; }
+canvas { width: 100%; height: auto; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Your QR<br>sign</h1>
+    <label for="kind">What the code opens</label>
+    <select id="kind">
+      <option value="local">Portfolio on my laptop (same Wi-Fi / hotspot)</option>
+      <option value="web">Portfolio on the web (for wearing)</option>
+      <option value="card">My contact card (no internet ever)</option>
+    </select>
+    <div id="address">
+      <label for="url">Address</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false">
+    </div>
+    <label for="headline">Headline on the sign</label>
+    <input id="headline" maxlength="24">
+    <p id="note" role="status"></p>
+    <button id="save">Save as print image (A4, 300 dpi)</button>
+  </div>
+  <canvas id="sign" width="2480" height="3508" aria-label="Preview of the printable QR sign"></canvas>
+</main>
+<script src="qr.js"></script>
+<script>
+(function () {
+  var NAME = 'TANMAY KARMARKAR';
+  var CARD = 'BEGIN:VCARD\nVERSION:3.0\nN:Karmarkar;Tanmay\nFN:Tanmay Karmarkar\nTITLE:Painter\nTEL:+918310846487\nEMAIL:tanmay12dodido@gmail.com\nEND:VCARD';
+  var local = new URLSearchParams(location.search).getAll('u');
+  var el = function (id) { return document.getElementById(id); };
+  var kind = el('kind'), url = el('url'), headline = el('headline'), note = el('note'), save = el('save'), canvas = el('sign');
+  var saved = { local: local[0] || '', web: '' };
+  try { saved.web = localStorage.getItem('web-url') || ''; } catch (e) {}
+  if (/^https:$/.test(location.protocol)) { saved.web = location.href.replace(/qr\.html.*$/, ''); }
+  kind.value = local.length ? 'local' : saved.web ? 'web' : 'card';
+  var words = { local: 'SEE MY ART', web: 'SCAN MY ART', card: 'BUY MY ART' };
+
+  function isPrivate(a) { return /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^\/]+\.local\b)/i.test(a); }
+
+  function change() {
+    el('address').hidden = kind.value === 'card';
+    url.value = saved[kind.value] || '';
+    url.placeholder = kind.value === 'web' ? 'https://your-name.example/' : 'Run Start Portfolio to fill this in';
+    headline.value = words[kind.value];
+    draw();
+  }
+
+  function draw() {
+    var k = kind.value, text = k === 'card' ? CARD : url.value.trim(), message = '', ok = true;
+    if (k === 'card') message = 'Scanning offers to save your name, phone and email. Works with no signal. It does not show the paintings.';
+    else if (!/^https?:\/\/\S+\.?\S*/i.test(text)) { ok = false; message = k === 'web' ? 'Paste the https address of your hosted portfolio.' : 'Open this page with Start Portfolio so the address fills in.'; }
+    else if (k === 'web' && isPrivate(text)) { ok = false; message = 'That address only exists on your own network. Strangers cannot open it.'; }
+    else if (k === 'web') message = /^https:/i.test(text) ? 'Test with a phone on mobile data before printing.' : 'Use an https address so phones can save the portfolio for offline viewing.';
+    else message = 'For showing a buyer in person. The phone must be on the same Wi-Fi or hotspot as this laptop. Do not print this one: the address changes.';
+
+    var c = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    function fit(t, y, max, width) {
+      var s = max;
+      do { c.font = '900 ' + s + 'px InterLocal, Arial'; s -= 4; } while (c.measureText(t).width > width && s > 20);
+      c.fillText(t, W / 2, y);
+    }
+    fit(headline.value.toUpperCase(), 520, 400, W - 240);
+    var box = 2120, bx = (W - box) / 2, by = 720;
+    c.fillRect(bx, by, box, box);
+    if (ok) {
+      try {
+        var q = QR.encode(text, k === 'card' ? 'M' : 'Q');
+        var unit = Math.floor(box / (q.size + 8)), side = unit * q.size, x0 = bx + Math.floor((box - side) / 2), y0 = by + Math.floor((box - side) / 2);
+        c.fillStyle = '#000';
+        q.modules.forEach(function (row, y) { row.forEach(function (on, x) { if (on) c.fillRect(x0 + x * unit, y0 + y * unit, unit, unit); }); });
+      } catch (e) { ok = false; message = e.message; }
+    }
+    c.fillStyle = '#fff';
+    fit(NAME, 3120, 210, W - 240);
+    fit('PAINTINGS', 3320, 110, W - 240);
+    note.textContent = message;
+    save.disabled = !ok;
+  }
+
+  kind.addEventListener('change', change);
+  url.addEventListener('input', function () {
+    saved[kind.value] = url.value;
+    if (kind.value === 'web') { try { localStorage.setItem('web-url', url.value); } catch (e) {} }
+    draw();
+  });
+  headline.addEventListener('input', function () { words[kind.value] = headline.value; draw(); });
+  save.addEventListener('click', function () {
+    canvas.toBlob(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'qr-sign-' + kind.value + '.png'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    });
+  });
+  change();
+  document.fonts.load('900 100px InterLocal').then(draw, draw);
+})();
+</script>
+</body>
+</html>

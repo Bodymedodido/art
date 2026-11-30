@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanmay Karmarkar — Paintings</title>
+<meta name="description" content="Paintings by Tanmay Karmarkar. Places I have been, moments I have lived, and memories I chose to keep.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js');</script>
+<style>
+@font-face { font-family: "InterLocal"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: #000; --paper: #fff; --pad: clamp(20px, 5vw, 72px); --max: 1440px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 350 17px/1.65 "InterLocal", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+section, header { position: relative; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+.dark { background: var(--ink); color: var(--paper); }
+.kicker { font-size: 11px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; }
+h1, h2, h3 { text-transform: uppercase; line-height: .95; }
+h1 { font-weight: 900; letter-spacing: -.045em; }
+h2 { font-weight: 200; letter-spacing: -.025em; }
+h3 { font-weight: 350; letter-spacing: .01em; }
+
+#progress { position: fixed; z-index: 10; top: 0; left: 0; height: 4px; width: 100%; background: #fff; mix-blend-mode: difference; transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+
+/* cover */
+.cover { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: calc(24px + env(safe-area-inset-top)) 0 24px; }
+.cover .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cover h1 { font-size: min(13.2vw, 184px, 17vh); line-height: .86; margin-bottom: 24px; }
+.cover h1 span { display: block; }
+.cover figure img { width: 100%; max-height: 44vh; max-height: 44svh; object-fit: contain; object-position: left center; }
+.cover p.line { font-size: clamp(18px, 2.4vw, 30px); font-weight: 300; line-height: 1.35; max-width: 24ch; }
+.cover .scroll { align-self: flex-end; }
+
+/* statement */
+.statement { padding: clamp(80px, 14vw, 200px) 0; }
+.statement h2 { font-size: clamp(42px, 9vw, 136px); max-width: 11ch; }
+.statement p { margin-top: 36px; max-width: 46ch; font-size: clamp(18px, 2vw, 24px); margin-left: auto; border-top: 1px solid var(--ink); padding-top: 24px; }
+
+/* section titles */
+.band { padding: clamp(56px, 8vw, 112px) 0 clamp(24px, 4vw, 48px); }
+.band .kicker { display: flex; justify-content: space-between; border-bottom: 1px solid currentColor; padding-bottom: 12px; margin-bottom: 24px; gap: 16px; }
+.band h2 { font-size: clamp(48px, 12.4vw, 180px); }
+
+/* selected works */
+.work { padding: clamp(48px, 7vw, 104px) 0; }
+.work figure img { width: 100%; }
+.meta { display: grid; gap: 28px; margin-top: 32px; }
+.num { font-size: clamp(64px, 9vw, 128px); font-weight: 100; line-height: .85; letter-spacing: -.04em; }
+.work h3 { font-size: clamp(32px, 4.6vw, 68px); margin: 20px 0 0; overflow-wrap: break-word; }
+dl { border-top: 1px solid currentColor; }
+dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid currentColor; padding: 10px 0; }
+dt { font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+dd { font-weight: 400; text-align: right; }
+.story p { margin-top: 18px; max-width: 62ch; }
+@media (min-width: 900px) {
+  .meta { grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 48px; }
+  .work.tall .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; }
+  .work.tall .meta { grid-template-columns: 1fr; gap: 32px; margin-top: 0; }
+}
+
+/* earlier works */
+.earlier-intro { display: grid; gap: 20px; margin-bottom: 48px; font-size: clamp(17px, 1.7vw, 21px); }
+.grid { columns: 1; column-gap: 32px; padding-bottom: 80px; }
+.grid figure { break-inside: avoid; margin-bottom: 48px; }
+.grid img { width: 100%; }
+.grid figcaption { border-top: 1px solid var(--ink); margin-top: 14px; padding-top: 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; }
+.grid figcaption b { font-size: 36px; font-weight: 100; line-height: 1; letter-spacing: -.05em; grid-row: span 2; }
+.grid figcaption strong { font-weight: 500; text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; }
+.grid figcaption span { font-size: 14px; }
+@media (min-width: 700px) { .earlier-intro { grid-template-columns: 1fr 1fr; gap: 48px; } .grid { columns: 2; } }
+
+/* catalogue */
+.catalogue { padding-bottom: 80px; }
+.catalogue ol { list-style: none; border-top: 1px solid currentColor; }
+.catalogue li { display: grid; grid-template-columns: 44px 88px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid currentColor; break-inside: avoid; }
+.catalogue li > b { font-size: 26px; font-weight: 100; letter-spacing: -.04em; }
+.catalogue .thumb { width: 88px; height: 66px; object-fit: contain; }
+.catalogue h3 { font-size: 16px; font-weight: 450; letter-spacing: .04em; line-height: 1.25; }
+.catalogue small { display: block; font-size: 13px; line-height: 1.45; margin-top: 4px; }
+.catalogue .price { grid-column: 3; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; margin-top: 6px; }
+@media (min-width: 800px) {
+  .catalogue li { grid-template-columns: 90px 180px minmax(0, 1fr) 220px; column-gap: 32px; }
+  .catalogue li > b { font-size: 44px; }
+  .catalogue .thumb { width: 180px; height: 110px; }
+  .catalogue h3 { font-size: 26px; font-weight: 300; }
+  .catalogue small { font-size: 15px; }
+  .catalogue .price { grid-column: 4; text-align: right; margin: 0; }
+}
+
+/* sold out stamp */
+.sold { display: inline-block; width: 112px; height: auto; vertical-align: middle; color: #e5231b; }
+.sold rect { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.sold text { fill: currentColor; font-size: 17px; font-weight: 600; }
+
+/* about */
+.about { padding: clamp(72px, 10vw, 140px) 0; }
+.about h2 { font-size: clamp(56px, 12vw, 168px); margin-bottom: 48px; }
+.about .cols { display: grid; gap: 40px; }
+.about img { width: 100%; }
+.about p { margin-bottom: 20px; max-width: 58ch; font-size: clamp(17px, 1.6vw, 20px); }
+.about p:first-child { font-size: clamp(24px, 2.8vw, 38px); font-weight: 200; line-height: 1.25; letter-spacing: -.01em; }
+@media (min-width: 900px) { .about .cols { grid-template-columns: 5fr 6fr; gap: 72px; align-items: start; } }
+
+/* reach out */
+.reach { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(72px, 10vw, 140px) 0 calc(32px + env(safe-area-inset-bottom)); }
+.reach h2 { font-size: clamp(54px, 13vw, 188px); }
+.reach .lead { margin: 28px 0 48px; max-width: 44ch; font-size: clamp(18px, 2vw, 24px); }
+.reach ul { list-style: none; border-top: 1px solid #fff; }
+.reach a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 22px 0; border-bottom: 1px solid #fff; transition: background-color .45s var(--ease), color .45s var(--ease), padding .45s var(--ease); }
+.reach a span { grid-column: 1; }
+.reach a strong { grid-column: 1; font-size: clamp(21px, 4.4vw, 54px); font-weight: 250; letter-spacing: -.015em; line-height: 1.05; overflow-wrap: anywhere; }
+.reach a i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-weight: 200; font-size: clamp(28px, 4.4vw, 54px); }
+.reach a:hover, .reach a:focus-visible { background: #fff; color: #000; outline: none; padding-left: 16px; padding-right: 16px; }
+.reach footer { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin-top: 72px; }
+.reach footer img { width: 220px; filter: invert(1); }
+
+/* drawn curves */
+.curve { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+.curve svg { display: block; width: 100%; height: clamp(56px, 9vw, 130px); overflow: visible; }
+.curve path { fill: none; stroke: currentColor; stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.curve path + path { opacity: .35; }
+.band .wrap + .curve { margin-top: 32px; }
+.statement .curve { padding: 0; margin-bottom: 48px; }
+.about .curve, .reach .curve { padding: 0; margin-bottom: 40px; }
+
+/* soft fade-ins; only when scripts run, so nothing can stay hidden */
+.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--delay, 0s); }
+.js .reveal.seen { opacity: 1; transform: none; }
+.js .curve.reveal { opacity: 1; transform: none; }
+.js .curve svg { clip-path: inset(-20% 100% -20% 0); transition: clip-path 2.2s cubic-bezier(.45, 0, .2, 1); }
+.js .curve.seen svg { clip-path: inset(-20% 0 -20% 0); }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .js .curve svg { clip-path: none; transition: none; }
+}
+
+@media print { .js .reveal { opacity: 1; transform: none; } .js .curve svg { clip-path: none; } #progress { display: none; } .cover, .reach { min-height: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+
+<header class="cover dark">
+  <div class="wrap row kicker"><span>Painter</span><span>10 works</span></div>
+  <div>
+    <div class="wrap"><h1><span>Tanmay</span><span>Karmarkar</span></h1></div>
+    <figure class="wrap"><img src="img/memories-made-together-s.jpg" srcset="img/memories-made-together-s.jpg 1200w, img/memories-made-together.jpg 2800w" sizes="92vw" width="2800" height="1102" alt="Memories Made Together, painting by Tanmay Karmarkar" decoding="async"></figure>
+  </div>
+  <div class="wrap row">
+    <p class="line">Places I have been. Memories I chose to keep.</p>
+    <span class="kicker scroll">Scroll ↓</span>
+  </div>
+</header>
+
+<main>
+<section class="statement">
+  <div class="wrap">
+    <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+    <h2>Painting begins long before the canvas.</h2>
+    <p>I travel, trek, and wander through mountains, cities, forests, and unfamiliar streets, collecting moments that feel too meaningful to forget.</p>
+  </div>
+</section>
+
+<section class="dark band">
+  <div class="wrap">
+    <div class="kicker"><span>01 – 05</span><span>Acrylic on canvas</span></div>
+    <h2>Selected<br>work</h2>
+  </div>
+  <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+</section>
+<article class="work dark" id="work-01">
+  <div class="wrap">
+    <figure><img src="img/summits-in-solitude-s.jpg" srcset="img/summits-in-solitude-s.jpg 1200w, img/summits-in-solitude.jpg 2800w" sizes="92vw" width="2800" height="1095" alt="Summits in Solitude, painting by Tanmay Karmarkar" decoding="async" loading="lazy"></figure>
+    <div class="meta">
+      <div>
+        <div class="num">01</div>
+        <h3>Summits in Solitude</h3>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Medium</dt><dd>Acrylic on canvas</dd></div>
+          <div><dt>Size</dt><dd>14 &#215; 36 in<br>35.6 &#215; 91.4 cm</dd></div>
+          <div><dt>Price</dt><dd><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></dd></div>
+        </dl>
+        <div class="story"><p>The painting doesn’t show the mountain as a clear image, but as a space built through lines, shapes, and tones that guide how your eye moves. Layers of paint and repeated marks make the surface feel worked over time. Instead of being dramatic, it stays quiet and draws you in through small changes in texture and detail.</p></div>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="work" id="work-02">
+  <div class="wrap">
+    <figure><img src="img/the-last-light-s.jpg" srcset="img/the-last-light-s.jpg 1200w, img/the-last-light.jpg 2800w" sizes="92vw" width="2800" height="1097" alt="The Last Light, painting by Tanmay Karmarkar" decoding="async" loading="lazy"></figure>
+    <div class="meta">
+      <div>
+        <div class="num">02</div>
+        <h3>The Last Light</h3>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Medium</dt><dd>Acrylic on canvas</dd></div>
+          <div><dt>Size</dt><dd>14 &#215; 36 in<br>35.6 &#215; 91.4 cm</dd></div>
+          <div><dt>Price</dt><dd><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></dd></div>
+        </dl>
+        <div class="story"><p>This was made after my journey to EBC (Everest Base Camp), which captures the last light on the tip of the highest point on earth. Marks were built slowly, mirroring the physical effort of ascent. Stillness in the composition reflects moments when movement paused whether by weather, exhaustion, or choice.</p></div>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="work dark" id="work-03">
+  <div class="wrap">
+    <figure><img src="img/memories-made-together-s.jpg" srcset="img/memories-made-together-s.jpg 1200w, img/memories-made-together.jpg 2800w" sizes="92vw" width="2800" height="1102" alt="Memories Made Together, painting by Tanmay Karmarkar" decoding="async" loading="lazy"></figure>
+    <div class="meta">
+      <div>
+        <div class="num">03</div>
+        <h3>Memories Made Together</h3>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Medium</dt><dd>Acrylic on canvas</dd></div>
+          <div><dt>Size</dt><dd>14 &#215; 36 in<br>35.6 &#215; 91.4 cm</dd></div>
+          <div><dt>Price</dt><dd>On request</dd></div>
+        </dl>
+        <div class="story"><p>This painting was made to depict friendship and how it carries to the highest places. 2 friends reaching places they once planned on visiting together after years. The mountain on the right (Ama Dablam), means mother and daughter. This painting also talks about a relationship between 2 people, and their passion.</p></div>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="work" id="work-04">
+  <div class="wrap">
+    <figure><img src="img/monument-of-stone-s.jpg" srcset="img/monument-of-stone-s.jpg 1200w, img/monument-of-stone.jpg 1600w" sizes="92vw" width="1600" height="609" alt="Monument of Stone, painting by Tanmay Karmarkar" decoding="async" loading="lazy"></figure>
+    <div class="meta">
+      <div>
+        <div class="num">04</div>
+        <h3>Monument of Stone</h3>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Medium</dt><dd>Acrylic on canvas</dd></div>
+          <div><dt>Size</dt><dd>14 &#215; 36 in<br>35.6 &#215; 91.4 cm</dd></div>
+          <div><dt>Price</dt><dd>On request</dd></div>
+        </dl>
+        <div class="story"><p>The mountain in this painting, K2, is known as the ‘killer mountain’ for its extremely high death rate. This painting was completed within 2 days in my hostel room, where the canvas sheet was taped to the wall.</p>
+<p>The reason I chose to use 2 colours: black and white, was mainly to show the stillness and terror that people usually feel while viewing K2 from Concordia (aka ‘gateway to the gods’). Climbers are not shown, rather implied with their presence either on the mountain or in the tents.</p></div>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="work tall dark" id="work-05">
+  <div class="wrap">
+    <figure><img src="img/city-of-dreams-s.jpg" srcset="img/city-of-dreams-s.jpg 784w, img/city-of-dreams.jpg 1024w" sizes="(min-width: 900px) 45vw, 92vw" width="1024" height="1567" alt="City of Dreams, painting by Tanmay Karmarkar" decoding="async" loading="lazy"></figure>
+    <div class="meta">
+      <div>
+        <div class="num">05</div>
+        <h3>City of Dreams</h3>
+      </div>
+      <div>
+        <dl>
+          <div><dt>Medium</dt><dd>Acrylic on canvas</dd></div>
+          <div><dt>Size</dt><dd>36 &#215; 24 in<br>91.4 &#215; 61 cm</dd></div>
+          <div><dt>Price</dt><dd>On request</dd></div>
+        </dl>
+        <div class="story"><p>My most recent one being a painting of downtown New York at night, where layered lights, vertical shadows, and restless streets compress motion, isolation, and density into a tense, unresolved urban atmosphere.</p>
+<p>Inspired by Paul Kenton, I created this to show my desire to visit one of my most favourite cities in the world, New York. Exploring an abstract technique to create an illusion of a fast paced city was something that I loved doing through this piece.</p></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+
+<section class="band">
+  <div class="wrap">
+    <div class="kicker"><span>06 – 10</span><span>From the journeys</span></div>
+    <h2>Earlier<br>work</h2>
+  </div>
+  <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="earlier-intro">
+      <p>These artworks were created earlier in my practice and serve as visual records of the journeys I have undertaken. Each painting functions as a snapshot; an accumulation of moments, routes, and quiet observations gathered through movement and travel.</p>
+      <p>While these works reflect experiences from the past, they represent only a fraction of the stories I carry. Many more journeys, encounters, and moments remain to be explored and translated into paint.</p>
+    </div>
+    <div class="grid">
+<figure id="work-06"><img src="img/ochre-window-s.jpg" srcset="img/ochre-window-s.jpg 799w, img/ochre-window.jpg 799w" sizes="(min-width: 700px) 46vw, 92vw" width="799" height="663" alt="Untitled (Ochre Window), painting by Tanmay Karmarkar" decoding="async" loading="lazy"><figcaption><b>06</b><strong>Untitled (Ochre Window)</strong><span>Details and price on request</span></figcaption></figure>
+<figure id="work-07"><img src="img/sadhu-s.jpg" srcset="img/sadhu-s.jpg 544w, img/sadhu.jpg 544w" sizes="(min-width: 700px) 46vw, 92vw" width="544" height="808" alt="Untitled (Sadhu), painting by Tanmay Karmarkar" decoding="async" loading="lazy"><figcaption><b>07</b><strong>Untitled (Sadhu)</strong><span>Details and price on request</span></figcaption></figure>
+<figure id="work-08"><img src="img/tiger-s.jpg" srcset="img/tiger-s.jpg 1180w, img/tiger.jpg 1546w" sizes="(min-width: 700px) 46vw, 92vw" width="1546" height="1572" alt="Untitled (Tiger), painting by Tanmay Karmarkar" decoding="async" loading="lazy"><figcaption><b>08</b><strong>Untitled (Tiger)</strong><span>Details and price on request</span></figcaption></figure>
+<figure id="work-09"><img src="img/chai-and-chess-s.jpg" srcset="img/chai-and-chess-s.jpg 1200w, img/chai-and-chess.jpg 2048w" sizes="(min-width: 700px) 46vw, 92vw" width="2048" height="1582" alt="Untitled (Chai and Chess), painting by Tanmay Karmarkar" decoding="async" loading="lazy"><figcaption><b>09</b><strong>Untitled (Chai and Chess)</strong><span><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></span></figcaption></figure>
+<figure id="work-10"><img src="img/open-sea-s.jpg" srcset="img/open-sea-s.jpg 1200w, img/open-sea.jpg 1477w" sizes="(min-width: 700px) 46vw, 92vw" width="1477" height="1465" alt="Untitled (Open Sea), painting by Tanmay Karmarkar" decoding="async" loading="lazy"><figcaption><b>10</b><strong>Untitled (Open Sea)</strong><span>Details and price on request</span></figcaption></figure>
+
+    </div>
+  </div>
+</section>
+
+<section class="dark band">
+  <div class="wrap">
+    <div class="kicker"><span>All 10 works</span><span>Quote the number</span></div>
+    <h2>Catalogue</h2>
+  </div>
+  <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+</section>
+<section class="dark catalogue">
+  <div class="wrap">
+    <ol>
+<li><b>01</b><img class="thumb" src="img/summits-in-solitude-s.jpg" alt="" loading="lazy"><div><h3>Summits in Solitude</h3><small>Acrylic on canvas &#183; 14 &#215; 36 in &#183; 35.6 &#215; 91.4 cm</small></div><span class="price"><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></span></li>
+<li><b>02</b><img class="thumb" src="img/the-last-light-s.jpg" alt="" loading="lazy"><div><h3>The Last Light</h3><small>Acrylic on canvas &#183; 14 &#215; 36 in &#183; 35.6 &#215; 91.4 cm</small></div><span class="price"><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></span></li>
+<li><b>03</b><img class="thumb" src="img/memories-made-together-s.jpg" alt="" loading="lazy"><div><h3>Memories Made Together</h3><small>Acrylic on canvas &#183; 14 &#215; 36 in &#183; 35.6 &#215; 91.4 cm</small></div><span class="price">Price on request</span></li>
+<li><b>04</b><img class="thumb" src="img/monument-of-stone-s.jpg" alt="" loading="lazy"><div><h3>Monument of Stone</h3><small>Acrylic on canvas &#183; 14 &#215; 36 in &#183; 35.6 &#215; 91.4 cm</small></div><span class="price">Price on request</span></li>
+<li><b>05</b><img class="thumb" src="img/city-of-dreams-s.jpg" alt="" loading="lazy"><div><h3>City of Dreams</h3><small>Acrylic on canvas &#183; 36 &#215; 24 in &#183; 91.4 &#215; 61 cm</small></div><span class="price">Price on request</span></li>
+<li><b>06</b><img class="thumb" src="img/ochre-window-s.jpg" alt="" loading="lazy"><div><h3>Untitled (Ochre Window)</h3><small>Medium and size on request</small></div><span class="price">Price on request</span></li>
+<li><b>07</b><img class="thumb" src="img/sadhu-s.jpg" alt="" loading="lazy"><div><h3>Untitled (Sadhu)</h3><small>Medium and size on request</small></div><span class="price">Price on request</span></li>
+<li><b>08</b><img class="thumb" src="img/tiger-s.jpg" alt="" loading="lazy"><div><h3>Untitled (Tiger)</h3><small>Medium and size on request</small></div><span class="price">Price on request</span></li>
+<li><b>09</b><img class="thumb" src="img/chai-and-chess-s.jpg" alt="" loading="lazy"><div><h3>Untitled (Chai and Chess)</h3><small>Medium and size on request</small></div><span class="price"><svg class="sold" viewBox="0 0 132 36" role="img" aria-label="Sold out"><rect x="1.25" y="1.25" width="129.5" height="33.5"/><text x="66" y="24" text-anchor="middle" textLength="104" lengthAdjust="spacingAndGlyphs">SOLD OUT</text></svg></span></li>
+<li><b>10</b><img class="thumb" src="img/open-sea-s.jpg" alt="" loading="lazy"><div><h3>Untitled (Open Sea)</h3><small>Medium and size on request</small></div><span class="price">Price on request</span></li>
+
+    </ol>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+    <h2>The<br>artist</h2>
+    <div class="cols">
+      <figure><img src="img/artist.jpg" width="900" height="1200" alt="Tanmay Karmarkar trekking in the mountains" decoding="async" loading="lazy"></figure>
+      <div>
+        <p>For me, painting begins long before the canvas.</p>
+        <p>I travel, trek, and wander through mountains, cities, forests, and unfamiliar streets, collecting moments that feel too meaningful to forget. Every adventure leaves behind images in my mind, the color of the sky at a certain height, the way light falls on a wall, the silence of a trail, the chaos of a crowded road.</p>
+        <p>Each painting I create is a way of holding on to a place that I have lived, even if only for a few hours. It turns something temporary into something permanent. My work is about preserving experiences, about making memories that do not fade.</p>
+        <p>Through my paintings, I invite you to see the world the way I saw it, in that exact moment, on that exact adventure.</p>
+        <p>These are not just landscapes. They are places I have been, moments I have lived, and memories I chose to keep.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="dark reach" id="contact">
+  <div class="wrap">
+    <div class="curve" aria-hidden="true"><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 104 C90 104 130 62 205 58 S300 92 372 86 S470 14 540 12 S640 70 716 66 S815 30 880 36 S990 96 1070 92 S1160 70 1200 72"/><path d="M0 116 C120 112 170 88 262 90 S390 114 470 104 S580 58 662 62 S780 104 868 96 S990 52 1062 58 S1160 100 1200 102"/></svg></div>
+    <h2>Take a<br>memory<br>home.</h2>
+    <p class="lead">Interested in a painting, a price, or a commission? Reach me directly and mention the work’s number.</p>
+    <ul>
+      <li><a href="tel:+918310846487"><span class="kicker">Call</span><strong>+91 83108 46487</strong><i aria-hidden="true">↗</i></a></li>
+      <li><a href="https://wa.me/918310846487?text=Hi%20Tanmay%2C%20I%20saw%20your%20portfolio%20and%20I%20am%20interested%20in%20work%20no.%20"><span class="kicker">WhatsApp · needs data</span><strong>Message me</strong><i aria-hidden="true">↗</i></a></li>
+      <li><a href="mailto:tanmay12dodido@gmail.com?subject=Painting%20enquiry&amp;body=Hi%20Tanmay%2C%20I%20saw%20your%20portfolio%20and%20I%20am%20interested%20in%20work%20no.%20"><span class="kicker">Email</span><strong>tanmay12dodido<wbr>@gmail.com</strong><i aria-hidden="true">↗</i></a></li>
+      <li><a href="contact.vcf" download="Tanmay-Karmarkar.vcf"><span class="kicker">Keep for later</span><strong>Save my contact</strong><i aria-hidden="true">↓</i></a></li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <footer><img src="img/signature.png" alt="Signature"><span class="kicker">All paintings © Tanmay Karmarkar</span></footer>
+  </div>
+</section>
+
+<script>
+(function () {
+  var bar = document.getElementById('progress');
+  function draw() {
+    var d = document.documentElement, room = d.scrollHeight - d.clientHeight;
+    bar.style.transform = 'scaleX(' + (room > 0 ? window.scrollY / room : 0) + ')';
+  }
+  addEventListener('scroll', draw, { passive: true });
+  addEventListener('resize', draw);
+  draw();
+})();
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
+(function () {
+  if (!document.documentElement.classList.contains('js')) return;
+  var items = document.querySelectorAll('.cover .row, .cover h1, .cover figure, .statement h2, .statement p, .band .wrap, .work figure, .meta > div, .earlier-intro p, .grid figure, .catalogue li, .about h2, .about figure, .about p, .reach h2, .reach .lead, .reach li, .reach footer, .curve');
+  var watcher = new IntersectionObserver(function (entries) {
+    var order = 0;
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      // things arriving together follow one another
+      entry.target.style.setProperty('--delay', Math.min(order++, 5) * 0.12 + 's');
+      entry.target.classList.add('seen');
+      watcher.unobserve(entry.target);
+    });
+  }, { threshold: 0.01 });
+  items.forEach(function (el) { el.classList.add('reveal'); watcher.observe(el); });
+})();
+</script>
+</body>
+</html>

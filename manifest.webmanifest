@@ -1,0 +1,21 @@
+{
+    "display":  "standalone",
+    "icons":  [
+                  {
+                      "type":  "image/png",
+                      "sizes":  "192x192",
+                      "src":  "icon-192.png"
+                  },
+                  {
+                      "type":  "image/png",
+                      "sizes":  "512x512",
+                      "src":  "icon-512.png"
+                  }
+              ],
+    "background_color":  "#000000",
+    "theme_color":  "#000000",
+    "name":  "Tanmay Karmarkar — Paintings",
+    "start_url":  "./",
+    "scope":  "./",
+    "short_name":  "Tanmay"
+}
