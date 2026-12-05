@@ -9,7 +9,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js');</script>
+<script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
+// arriving from the Daily Dive: the krill comes along, and a fresh arrival starts in the dark
+(function () { var d = document.documentElement, k; try { k = JSON.parse(sessionStorage.getItem('dive-krill') || 'null'); } catch (e) {}
+  if (k && k.svg) { d.classList.add('krill'); if (!k.seen && Date.now() - k.ts < 10000) d.classList.add('arrive'); } })();</script>
 <style>
 @font-face { font-family: "InterLocal"; src: url(fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root { --ease: cubic-bezier(.22, 1, .36, 1); --ink: #000; --paper: #fff; --pad: clamp(20px, 5vw, 72px); --max: 1440px; }
@@ -140,10 +143,46 @@ dd { font-weight: 400; text-align: right; }
   .js .curve svg { clip-path: none; transition: none; }
 }
 
+/* arrival from the Daily Dive: black sweeps away downward as a soft gradient */
+@view-transition { navigation: auto; }
+::view-transition-group(krill) { animation-duration: .45s; }
+html.arrive { background: #000; }
+[id^="work-"] { scroll-margin-top: 6vh; }
+#arrive, #krill { display: none; }
+.arrive #arrive { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, .8) 50%, #000 64%); background-size: 100% 280%; background-position: 0 100%; }
+.arrive #arrive.go { background-position: 0 0; transition: background-position 2.1s cubic-bezier(.45, 0, .25, 1); }
+/* the krill that swims along with you */
+.krill #krill { display: grid; place-items: center; position: fixed; left: 0; top: 0; z-index: 41; width: 64px; height: 64px; pointer-events: none; will-change: transform; }
+#krill svg { width: 100%; height: auto; shape-rendering: crispEdges; view-transition-name: krill; filter: drop-shadow(0 0 9px rgba(255, 93, 143, .45)); transition: opacity .8s; }
+#krill.gold svg { filter: drop-shadow(0 0 10px rgba(255, 209, 102, .65)); }
+.kb { position: fixed; left: 0; top: 0; z-index: 41; width: 7px; height: 7px; margin: -3px; border: 1.5px solid rgba(77, 170, 255, .75); border-radius: 50%; pointer-events: none; animation: kb 1.7s ease-out forwards; }
+@keyframes kb { to { transform: translate(var(--dx), -64px) scale(1.3); opacity: 0; } }
+@media print { #krill, #arrive, .kb { display: none !important; } }
+
 @media print { .js .reveal { opacity: 1; transform: none; } .js .curve svg { clip-path: none; } #progress { display: none; } .cover, .reach { min-height: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
+<div id="arrive" aria-hidden="true"></div>
+<div id="krill" aria-hidden="true"></div>
+<script>
+// put the krill exactly where it was in the dive before the first paint
+(function () {
+  var el = document.getElementById('krill'), d = document.documentElement, k;
+  try { k = JSON.parse(sessionStorage.getItem('dive-krill') || 'null'); } catch (e) {}
+  if (!k || !k.svg) return;
+  el.innerHTML = k.svg; var s = el.firstElementChild; if (s) { s.removeAttribute('class'); s.removeAttribute('style'); }
+  var W = innerWidth, H = innerHeight, arrive = d.classList.contains('arrive');
+  var st = arrive ? { x: k.x * W, y: k.y * H, r: k.rot || 0, s: k.size || 64 } : { x: (k.lx || .9) * W, y: (k.ly || .85) * H, r: 0, s: 56 };
+  if (arrive && k.faint && s) s.style.opacity = '.65';
+  if (k.gold) el.classList.add('gold');
+  el.style.width = el.style.height = st.s + 'px';
+  el.style.transform = 'translate(' + (st.x - st.s / 2) + 'px,' + (st.y - st.s / 2) + 'px) rotate(' + st.r + 'deg)';
+  window.__krill = { k: k, st: st, arrive: arrive };
+  if (arrive) { k.seen = true; try { sessionStorage.setItem('dive-krill', JSON.stringify(k)); } catch (e) {} }
+})();
+</script>
 <div id="progress" aria-hidden="true"></div>
 
 <header class="cover dark">
@@ -367,6 +406,64 @@ dd { font-weight: 400; text-align: right; }
   addEventListener('scroll', draw, { passive: true });
   addEventListener('resize', draw);
   draw();
+})();
+(function () {
+  // the krill from the dive: it rights itself, then swims along with the cursor (or to wherever you tap)
+  var K = window.__krill; if (!K) return;
+  var el = document.getElementById('krill'), svg = el.firstElementChild, d = document.documentElement, k = K.k;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = innerWidth, H = innerHeight, x = K.st.x, y = K.st.y, r = K.st.r, s = K.st.s;
+  var px = null, py = null, touch = false, moved = 0, face = 1, faceS = 1, last = 0, nextBubble = 0, t0 = performance.now();
+  var hold = K.arrive ? 1100 : 0;
+  addEventListener('resize', function () { W = innerWidth; H = innerHeight; });
+  function aim(e) { px = e.clientX; py = e.clientY; touch = e.pointerType === 'touch'; moved = performance.now(); }
+  addEventListener('pointermove', aim, { passive: true });
+  addEventListener('pointerdown', aim, { passive: true });
+  if (K.arrive) {
+    // the dark lifts downward; the krill shakes off the fall
+    var a = document.getElementById('arrive');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { a.classList.add('go'); }, 220); }); });
+    setTimeout(function () { d.classList.remove('arrive'); }, 2600);
+    if (svg && k.faint) setTimeout(function () { svg.style.opacity = '1'; }, 500);
+    r = ((r % 360) + 540) % 360 - 180;   // turn back upright the short way round
+  }
+  function bubble(bx, by) {
+    var b = document.createElement('i'); b.className = 'kb';
+    b.style.left = bx + 'px'; b.style.top = by + 'px'; b.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px');
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1800);
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function frame(now) {
+    var t = now / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    var tx = x, ty = y, rate = 3;
+    if (now - t0 > hold) {
+      if (px === null) { tx = W - 60; ty = H - 74; rate = 1.4; }
+      else if (touch) { tx = px; ty = py - 58; rate = 2.6; }
+      else {
+        tx = px + 34; ty = py + 38;
+        if (now - moved > 2500 && !reduced) { tx += Math.cos(t * .9) * 28; ty += Math.sin(t * 1.3) * 14; rate = 1.6; }
+      }
+      tx = clamp(tx, 30, W - 30); ty = clamp(ty, 30, H - 30);
+    }
+    var k1 = 1 - Math.exp(-rate * dt), nx = x + (tx - x) * k1, ny = y + (ty - y) * k1;
+    var vx = (nx - x) / (dt || .016), vy = (ny - y) / (dt || .016); x = nx; y = ny;
+    if (vx > 40) face = -1; else if (vx < -40) face = 1;           // the sprite looks left; flip it to swim right
+    faceS += (face - faceS) * (1 - Math.exp(-10 * dt));
+    var tilt = now - t0 > hold || !K.arrive ? -face * clamp(vy * .05, -26, 26) : 0;
+    r += (tilt - r) * (1 - Math.exp(-(now - t0 < hold + 600 ? 4.5 : 6) * dt));
+    s += (56 - s) * (1 - Math.exp(-3 * dt));
+    var bob = reduced ? 0 : Math.sin(t * 2.4) * 3, wob = reduced ? 0 : Math.sin(t * 1.7) * 3;
+    el.style.width = el.style.height = s.toFixed(1) + 'px';
+    el.style.transform = 'translate(' + (x - s / 2).toFixed(1) + 'px,' + (y - s / 2 + bob).toFixed(1) + 'px) rotate(' + (r + wob).toFixed(2) + 'deg) scaleX(' + faceS.toFixed(3) + ')';
+    if (!reduced && now > nextBubble) {
+      var fast = Math.abs(vx) + Math.abs(vy) > 60;
+      nextBubble = now + (fast ? 500 : 1800) + Math.random() * 900;
+      bubble(x - face * s * .32, y - s * .22 + bob);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  addEventListener('pagehide', function () { k.lx = x / W; k.ly = y / H; k.seen = true; try { sessionStorage.setItem('dive-krill', JSON.stringify(k)); } catch (e) {} });
 })();
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js');
 (function () {

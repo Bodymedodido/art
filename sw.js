@@ -1,4 +1,4 @@
-var CACHE = 'portfolio-14CDB3034D';
+var CACHE = 'portfolio-3E5BB46FF1';
 var CORE = ["./","index.html","manifest.webmanifest","contact.vcf","icon-192.png","fonts/inter.woff2","img/signature.png","img/artist.jpg","img/summits-in-solitude-s.jpg","img/the-last-light-s.jpg","img/memories-made-together-s.jpg","img/monument-of-stone-s.jpg","img/city-of-dreams-s.jpg","img/ochre-window-s.jpg","img/sadhu-s.jpg","img/tiger-s.jpg","img/chai-and-chess-s.jpg","img/open-sea-s.jpg"];
 var EXTRA = ["img/summits-in-solitude.jpg","img/the-last-light.jpg","img/memories-made-together.jpg","img/monument-of-stone.jpg","img/city-of-dreams.jpg","img/ochre-window.jpg","img/sadhu.jpg","img/tiger.jpg","img/chai-and-chess.jpg","img/open-sea.jpg"];
 self.addEventListener('install', function (e) {
