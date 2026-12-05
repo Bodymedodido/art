@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanmay Karmarkar · the gallery dive</title>
+<meta name="theme-color" content="#07121f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #07121f; --deep: #050b14; --panel: rgba(10, 22, 38, .92); --line: #2c4a6b; --glow: #9fe6ff;
+  --text: #e8f4ff; --dim: #7f97b3; --pink: #ff5d8f; --gold: #ffd166; --miss: #6b7a8f;
+  --pixel: "VT323", monospace; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --SEA: 62vh;           /* where the water starts, from the top of the world */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--deep); color: var(--text); font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+svg.px, img.px { image-rendering: pixelated; shape-rendering: crispEdges; }
+
+/* ---------- the world: one tall ocean the camera moves through ---------- */
+#view { position: fixed; inset: 0; overflow: hidden; }
+#world { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--SEA) + 2400px); will-change: transform; transition: transform 1.6s cubic-bezier(.45, 0, .2, 1); }
+.sky { position: absolute; left: 0; right: 0; top: 0; height: var(--SEA); background: linear-gradient(#7fc4e4 0%, #b8e1f4 55%, #e3f4fb 100%); overflow: hidden; }
+.sky::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 4px); }
+.sun { position: absolute; right: 12%; top: 5vh; width: 92px; height: 92px; border-radius: 50%; background: #ffe58a; box-shadow: 0 0 0 10px rgba(255, 233, 150, .35), 0 0 60px 30px rgba(255, 240, 180, .55); }
+.cloud { position: absolute; height: 22px; background: #fff; box-shadow: 16px -12px 0 -2px #fff, 40px -18px 0 0 #fff, 70px -8px 0 0 #fff, 0 6px 0 0 #dbeef8; animation: drift linear infinite; opacity: .95; }
+@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+
+.sea { position: absolute; left: 0; right: 0; top: var(--SEA); bottom: 0;
+  background: linear-gradient(#1d4f7a 0, #153c60 300px, #0d2742 800px, #081a2e 1400px, #050e1a 2000px, #03070d 2400px); }
+.sea::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 14px;
+  background: repeating-linear-gradient(90deg, #2f6c9c 0 12px, #3d82b6 12px 24px); animation: waves 3s steps(6) infinite; }
+@keyframes waves { to { background-position: 24px 0; } }
+.rays { position: absolute; left: 0; right: 0; top: 0; height: 900px; background:
+  repeating-linear-gradient(100deg, rgba(160, 220, 255, .07) 0 40px, transparent 40px 130px); mask-image: linear-gradient(#000, transparent); -webkit-mask-image: linear-gradient(#000, transparent); animation: rays 9s ease-in-out infinite alternate; }
+@keyframes rays { to { transform: translateX(-60px); } }
+
+/* depth ruler on the right */
+.ruler { position: absolute; right: 0; top: var(--SEA); width: 64px; bottom: 0; border-left: 1px solid rgba(159, 230, 255, .18); }
+.ruler span { position: absolute; right: 8px; font: 11px var(--mono); color: rgba(159, 230, 255, .45); transform: translateY(-50%); }
+.ruler span::before { content: ""; position: absolute; right: 52px; top: 50%; width: 10px; border-top: 1px solid rgba(159, 230, 255, .35); }
+.ruler .you { position: absolute; right: 0; width: 64px; border-top: 2px solid var(--pink); transition: top 1.6s cubic-bezier(.45, 0, .2, 1); }
+
+/* notes written along the way down */
+.note { position: absolute; font: 12px var(--mono); letter-spacing: .06em; color: rgba(180, 215, 240, .42); white-space: nowrap; }
+.note.l { left: 4vw; } .note.r { right: 80px; text-align: right; }
+.note.zone { color: rgba(220, 235, 255, .7); letter-spacing: .3em; }
+
+.boat { position: absolute; left: 30%; top: calc(var(--SEA) - 50px); width: 104px; animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(5px) rotate(-1.5deg); } }
+.kelp { position: absolute; bottom: 0; transform-origin: bottom center; animation: sway 5s ease-in-out infinite alternate; opacity: .8; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+.fish { position: absolute; width: 18px; height: 7px; background: #0a1a2c; clip-path: polygon(0 50%, 25% 0, 70% 0, 100% 0, 85% 50%, 100% 100%, 70% 100%, 25% 100%); animation: swim linear infinite; }
+@keyframes swim { from { transform: translateX(-10vw); } to { transform: translateX(110vw); } }
+.fish.back { animation-direction: reverse; transform: scaleX(-1); }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: repeating-linear-gradient(90deg, #0b1724 0 16px, #0e1d2c 16px 32px); clip-path: polygon(0 40%, 8% 30%, 20% 45%, 33% 25%, 47% 40%, 60% 22%, 74% 38%, 88% 28%, 100% 40%, 100% 100%, 0 100%); }
+
+/* ---------- the shrimp ---------- */
+#shrimp { position: fixed; z-index: 6; width: 54px; left: 12vw; top: 54vh; filter: drop-shadow(0 0 8px rgba(255, 93, 143, .55)); transition: left 1.2s ease, top 1.2s ease; animation: paddle 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes paddle { 50% { transform: translate(4px, -6px) rotate(6deg); } }
+#shrimp.home { left: calc(30% + 20px); top: calc(62vh - 70px); }
+#shrimp.falling { animation: none; transition: none; }
+.blub { position: fixed; z-index: 7; font: 18px var(--pixel); color: var(--pink); pointer-events: none; animation: blub 1.1s ease-out forwards; }
+@keyframes blub { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-34px); } }
+.bubble { position: fixed; z-index: 5; border: 1.5px solid rgba(190, 235, 255, .7); border-radius: 50%; pointer-events: none; animation: rise var(--t, 2.4s) ease-in forwards; }
+@keyframes rise { to { transform: translate(var(--x, 0), -60vh); opacity: 0; } }
+
+/* ---------- start screen ---------- */
+#intro { position: fixed; inset: 0; z-index: 8; display: grid; grid-template-rows: auto 1fr auto; padding: 4vh 16px calc(18px + env(safe-area-inset-bottom)); transition: opacity .6s, transform .9s cubic-bezier(.45, 0, .2, 1); }
+#intro.gone { opacity: 0; transform: translateY(-40vh); pointer-events: none; }
+.title { text-align: center; margin-top: 3vh; }
+.title h1 { font: 400 clamp(30px, 10.5vw, 132px)/.9 var(--pixel); letter-spacing: .04em; padding: 0 30px; color: #ffd9e5;
+  text-shadow: 3px 0 0 #ff5d8f, -3px 0 0 #59c8ff, 0 4px 0 rgba(40, 70, 110, .35); }
+.title h1 span { display: inline-block; animation: float 2.6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-7px); } }
+.title h1 .gap { width: .4em; }
+.title .tag { font: clamp(18px, 2.6vw, 26px) var(--pixel); letter-spacing: .5em; color: #2a7fae; margin-top: 10px; }
+.title .rules { font: 12px var(--mono); letter-spacing: .14em; color: #355a7c; margin-top: 18px; }
+.start { align-self: end; width: min(560px, 100%); margin: 0 auto; }
+.card { border: 2px solid var(--glow); background: var(--panel); box-shadow: 0 0 0 1px #0a1625, 0 0 24px rgba(159, 230, 255, .25), inset 0 0 0 1px rgba(159, 230, 255, .12); }
+.go { width: 100%; padding: 22px; font: 26px var(--pixel); letter-spacing: .3em; cursor: pointer; background: #0c2035; animation: pulse 2.2s ease-in-out infinite; }
+.go:hover, .go:focus-visible { background: #12304d; outline: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 1px #0a1625, 0 0 38px rgba(159, 230, 255, .5), inset 0 0 0 1px rgba(159, 230, 255, .2); } }
+.meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font: 11px var(--mono); letter-spacing: .14em; color: var(--dim); }
+
+/* ---------- dive HUD ---------- */
+.hud { position: fixed; z-index: 9; top: calc(10px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: clamp(16px, 12vw, 200px); padding: 0 16px; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.on .hud { opacity: 1; }
+.gauge { min-width: 104px; padding: 6px 14px 8px; text-align: left; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); background: #0e1d30; border: 1px solid var(--line); }
+.gauge small { display: block; font-size: 9px; letter-spacing: .28em; color: var(--dim); }
+.gauge b { font: 400 26px/1 var(--pixel); color: var(--glow); }
+.gauge.score b { color: var(--pink); }
+.dots { text-align: center; padding-top: 4px; }
+.dots i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); background: #ff5d8f; }
+.dots small { display: block; font-size: 8px; letter-spacing: .2em; color: var(--dim); margin-top: 4px; }
+.sound { position: fixed; z-index: 10; right: 12px; top: calc(70px + env(safe-area-inset-top)); width: 36px; height: 32px; border: 1px solid var(--line); background: #0e1d30; cursor: pointer; font-size: 15px; }
+
+.prompt { position: fixed; z-index: 7; left: 50%; top: 22vh; width: min(560px, calc(100% - 32px)); transform: translate(-50%, 20px); opacity: 0; transition: opacity .5s, transform .5s; padding: 18px 22px 16px; border-color: var(--line); }
+.prompt.show { opacity: 1; transform: translate(-50%, 0); }
+.prompt small { font-size: 10px; letter-spacing: .24em; color: var(--pink); }
+.prompt h2 { font: 600 clamp(19px, 3vw, 24px)/1.35 var(--mono); margin: 10px 0 12px; }
+.prompt p { font-size: 10px; letter-spacing: .2em; color: var(--dim); }
+
+.answer { position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; padding: 16px 16px calc(22px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(3, 8, 14, .9) 40%); display: flex; justify-content: center; gap: 10px; align-items: center; transform: translateY(110%); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.answer.show { transform: none; }
+.timer { position: relative; width: 52px; height: 52px; flex: none; }
+.timer svg { width: 52px; height: 52px; transform: rotate(-90deg); }
+.timer circle { fill: #0c1828; stroke: #1c3350; stroke-width: 3; }
+.timer circle + circle { fill: none; stroke: var(--glow); stroke-dasharray: 138.2; transition: stroke .3s; }
+.timer b { position: absolute; inset: 0; display: grid; place-items: center; font: 400 22px var(--pixel); }
+.timer.low circle + circle { stroke: var(--pink); } .timer.low b { color: var(--pink); animation: beat .5s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.18); } }
+.answer input { flex: 1; max-width: 420px; min-width: 0; height: 46px; padding: 0 12px; background: #0b1726; border: 1px solid var(--line); border-bottom: 2px solid var(--glow); outline: none; font-size: 15px; }
+.answer input:focus { box-shadow: 0 0 18px rgba(159, 230, 255, .2); }
+.answer button { height: 46px; padding: 0 18px; border: 1px solid #ff8fb0; background: #b23a63; font: 20px var(--pixel); letter-spacing: .14em; cursor: pointer; }
+.answer button:hover { background: #cf4573; }
+
+/* ---------- result ---------- */
+.chip { position: fixed; z-index: 7; left: 50%; top: 40vh; transform: translateX(-50%); padding: 8px 18px; font: 26px var(--pixel); letter-spacing: .08em; color: var(--text); background: #0d1a2c; border: 2px solid var(--c, var(--glow)); box-shadow: 0 0 16px var(--c, var(--glow)); }
+.result { position: fixed; z-index: 7; left: 50%; top: 26vh; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .6s; }
+.result.show { opacity: 1; }
+.result .badge { width: 72px; margin: 0 auto 14px; filter: drop-shadow(0 0 14px var(--c)); animation: paddle 1.6s ease-in-out infinite; }
+.result .tname { font: 400 clamp(34px, 7vw, 52px)/1 var(--pixel); letter-spacing: .1em; color: var(--c); text-shadow: 0 0 18px var(--c); }
+.result .tans { font-size: 15px; margin-top: 14px; }
+.result .tpts { font-size: 14px; margin-top: 12px; color: var(--c); }
+.result .tsub { font-size: 11px; letter-spacing: .06em; color: var(--dim); margin-top: 10px; }
+.result .works { margin-top: 18px; text-align: left; padding: 12px 16px; font-size: 12px; columns: 2; column-gap: 20px; }
+.result .works small { column-span: all; }
+.result:has(.works) { top: 10vh; }
+@media (max-width: 520px) { .result .works { columns: 1; font-size: 11px; } .result .works li { padding: 2px 0; } .result:has(.works) { top: 8vh; } }
+.result .works small { display: block; font-size: 9px; letter-spacing: .24em; color: var(--gold); margin-bottom: 8px; }
+.result .works li { list-style: none; padding: 4px 0; color: var(--dim); border-bottom: 1px dashed #1d3047; }
+.result .works li.hit { color: var(--gold); }
+.result .works li:last-child { border: 0; }
+.next { position: fixed; z-index: 7; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 14px 26px; font: 22px var(--pixel); letter-spacing: .22em; color: var(--text); text-decoration: none; border: 2px solid var(--pink); background: #0d1a2c; box-shadow: 0 0 18px rgba(255, 93, 143, .35); opacity: 0; transition: opacity .6s; white-space: nowrap; }
+.next.show { opacity: 1; }
+.next:hover { background: #1a2740; }
+.ds-shake { animation: shake .45s; }
+@keyframes shake { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -2px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(3px, 0); } }
+
+.blackout { position: fixed; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.1s ease-in; display: grid; place-items: center; }
+.blackout.on { opacity: 1; pointer-events: auto; }
+.blackout p { font: 22px var(--pixel); letter-spacing: .3em; color: var(--dim); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .2s !important; } }
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="world">
+    <div class="sky">
+      <div class="sun"></div>
+      <div class="cloud" style="top:12vh;width:120px;animation-duration:95s;animation-delay:-30s"></div>
+      <div class="cloud" style="top:22vh;width:80px;animation-duration:120s;animation-delay:-80s"></div>
+      <div class="cloud" style="top:7vh;width:150px;animation-duration:140s;animation-delay:-10s"></div>
+      <div class="cloud" style="top:30vh;width:90px;animation-duration:110s;animation-delay:-55s"></div>
+    </div>
+    <div class="sea"><div class="rays"></div><div class="floor"></div></div>
+    <svg class="boat px" viewBox="0 0 26 14" aria-hidden="true">
+      <rect x="13" y="0" width="1" height="8" fill="#1b2a3a"/><rect x="14" y="0" width="5" height="3" fill="#ff5d8f"/>
+      <rect x="8" y="6" width="9" height="3" fill="#24384f"/><rect x="9" y="7" width="2" height="1" fill="#9fe6ff"/><rect x="13" y="7" width="2" height="1" fill="#9fe6ff"/>
+      <rect x="2" y="9" width="23" height="2" fill="#1b2a3a"/><rect x="4" y="11" width="19" height="2" fill="#13202e"/><rect x="0" y="8" width="3" height="1" fill="#1b2a3a"/>
+    </svg>
+    <div class="ruler" id="ruler"><div class="you" id="you"></div></div>
+    <div id="notes"></div>
+    <div id="life"></div>
+  </div>
+</div>
+
+<!-- the shrimp (drawn here as pixel art) -->
+<svg id="shrimp" class="px home" viewBox="0 0 18 13" aria-hidden="true">
+  <g fill="#ff5d8f">
+    <rect x="11" y="2" width="4" height="1"/><rect x="9" y="3" width="7" height="1"/><rect x="7" y="4" width="10" height="1"/>
+    <rect x="5" y="5" width="11" height="1"/><rect x="4" y="6" width="10" height="1"/><rect x="3" y="7" width="8" height="1"/>
+    <rect x="2" y="8" width="5" height="1"/><rect x="1" y="9" width="3" height="1"/><rect x="0" y="10" width="3" height="1"/>
+  </g>
+  <g fill="#ff9dbb"><rect x="11" y="3" width="3" height="1"/><rect x="8" y="4" width="4" height="1"/><rect x="6" y="5" width="3" height="1"/></g>
+  <g fill="#c2305e"><rect x="7" y="7" width="1" height="2"/><rect x="9" y="7" width="1" height="2"/><rect x="11" y="6" width="1" height="2"/><rect x="13" y="6" width="1" height="2"/><rect x="0" y="11" width="2" height="1"/></g>
+  <rect x="14" y="3" width="1" height="1" fill="#0b1320"/>
+  <g fill="#ffb3c9"><rect x="16" y="1" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="16" y="4" width="2" height="1"/></g>
+</svg>
+
+<section id="intro">
+  <div class="title">
+    <h1 id="logo" aria-label="Tanmay Karmarkar"></h1>
+    <p class="tag">THE GALLERY DIVE</p>
+    <p class="rules">1 prompt · 25 seconds · rarer answers sink deeper</p>
+  </div>
+  <div></div>
+  <div class="start">
+    <button class="go card" id="go">▼ BEGIN DESCENT ▼</button>
+    <div class="meta"><span>DIVE #001</span><span>10 PAINTINGS BELOW</span></div>
+  </div>
+</section>
+
+<div class="hud" aria-live="polite">
+  <div class="gauge"><small>DEPTH</small><b id="depth">0m</b></div>
+  <div class="dots"><i></i><small>PROMPT 1 OF 1</small></div>
+  <div class="gauge score"><small>SCORE</small><b id="score">0</b></div>
+</div>
+<button class="sound" id="sound" aria-label="Mute sound">🔊</button>
+
+<div class="prompt card" id="prompt">
+  <small>PROMPT 1 OF 1</small>
+  <h2>Name one of Tanmay Karmarkar's paintings</h2>
+  <p>▼ rarer answers sink deeper ▼</p>
+</div>
+
+<form class="answer" id="answer" autocomplete="off">
+  <div class="timer" id="timer"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22"/><circle cx="26" cy="26" r="22" id="arc"/></svg><b id="secs">25</b></div>
+  <input id="field" maxlength="60" placeholder="type one answer…" aria-label="Your answer" enterkeyhint="go">
+  <button type="submit">DIVE</button>
+</form>
+
+<div class="result" id="result" aria-live="polite"></div>
+<a class="next" id="next" href="#" hidden></a>
+<div class="blackout" id="blackout"><p>SINKING TO THE GALLERY…</p></div>
+
+<script>
+(function () {
+  var GALLERY = 'https://bodymedodido.github.io/art/';
+  var SECONDS = 25, PX_PER_M = 2.2, MAX_M = 1000;
+  var PAINTINGS = [
+    ['Summits in Solitude', 1], ['The Last Light', 2], ['Memories Made Together', 3], ['Monument of Stone', 4], ['City of Dreams', 5],
+    ['Ochre Window', 6], ['Sadhu', 7], ['Tiger', 8], ['Chai and Chess', 9], ['Open Sea', 10]
+  ];
+  var TIER = { name: 'ONE IN A KRILLION', score: 100, color: '#ffd166' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var world = $('world'), shrimp = $('shrimp'), view = $('view');
+
+  /* --- title letters bob one after another --- */
+  'TANMAY KARMARKAR'.split('').forEach(function (ch, i) {
+    var s = document.createElement('span');
+    if (ch === ' ') { s.className = 'gap'; s.innerHTML = '&nbsp;'; } else s.textContent = ch;
+    s.style.animationDelay = (i * 0.15) + 's';
+    $('logo').appendChild(s);
+  });
+
+  /* --- the ocean: ruler, notes, fish, kelp --- */
+  function seaTop() { return innerHeight * 0.62; }
+  for (var m = 100; m <= MAX_M; m += 100) {
+    var t = document.createElement('span'); t.textContent = m + 'm'; t.style.top = (m * PX_PER_M) + 'px'; $('ruler').appendChild(t);
+  }
+  var NOTES = [
+    [60, 'l', '── the light starts to thin'], [180, 'r', 'sketches drift past here ──'],
+    [300, 'l', '── THE STUDIO ZONE', 'zone'], [420, 'r', 'acrylic sinks slowly ──'], [540, 'l', '── canvases taped to hostel walls'],
+    [640, 'r', 'THE MIDNIGHT ZONE ──', 'zone'], [760, 'l', '── only the curious come this far'], [880, 'r', 'cold, dark, and full of mountains ──'],
+    [980, 'l', '── the trench floor — the whole collection rests here', 'zone']
+  ];
+  NOTES.forEach(function (n) {
+    var d = document.createElement('div'); d.className = 'note ' + n[1] + (n[3] ? ' zone' : ''); d.textContent = n[2];
+    d.style.top = 'calc(var(--SEA) + ' + (n[0] * PX_PER_M) + 'px)'; $('notes').appendChild(d);
+  });
+  for (var f = 0; f < 22; f++) {
+    var fish = document.createElement('i'); fish.className = 'fish' + (f % 3 ? '' : ' back');
+    fish.style.top = 'calc(var(--SEA) + ' + Math.round(40 + Math.random() * 2150) + 'px)';
+    fish.style.animationDuration = (18 + Math.random() * 30) + 's'; fish.style.animationDelay = (-Math.random() * 40) + 's';
+    fish.style.opacity = (.35 + Math.random() * .5).toFixed(2);
+    $('life').appendChild(fish);
+  }
+  [[3, 180, 0], [9, 120, 1.2], [82, 160, .6], [90, 210, 2], [70, 100, 1.6], [18, 90, 2.6]].forEach(function (k) {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 20 100'); s.setAttribute('class', 'kelp'); s.setAttribute('aria-hidden', 'true');
+    s.style.left = k[0] + 'vw'; s.style.height = k[1] + 'px'; s.style.width = (k[1] / 5) + 'px'; s.style.animationDelay = (-k[2]) + 's';
+    s.innerHTML = '<path d="M10 100 C2 80 18 66 9 50 S16 20 8 0" fill="none" stroke="#0f2b2a" stroke-width="5"/><path d="M10 70 l-8 -6 M9 48 l8 -7 M10 28 l-7 -6" stroke="#0f2b2a" stroke-width="3"/>';
+    $('life').appendChild(s); s.style.bottom = '0'; s.style.top = 'auto';
+  });
+
+  /* --- sound: all made on the fly with Web Audio --- */
+  var ac = null, muted = false, master;
+  function audio() {
+    if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, opt) {
+    opt = opt || {}; var c = audio(); if (!c || muted) return;
+    var t0 = c.currentTime + (opt.at || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = opt.type || 'square'; o.frequency.setValueAtTime(freq, t0);
+    if (opt.to) o.frequency.exponentialRampToValueAtTime(opt.to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(opt.vol || .12, t0 + .01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02);
+  }
+  function noise(dur, opt) {
+    opt = opt || {}; var c = audio(); if (!c || muted) return;
+    var b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    var s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), t0 = c.currentTime + (opt.at || 0);
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(opt.from || 2400, t0); fl.frequency.exponentialRampToValueAtTime(opt.to || 300, t0 + dur);
+    g.gain.value = opt.vol || .25; s.buffer = b; s.connect(fl); fl.connect(g); g.connect(master); s.start(t0);
+  }
+  var SFX = {
+    blub: function () { tone(520, .09, { type: 'sine', to: 900, vol: .14 }); tone(700, .08, { type: 'sine', to: 1200, vol: .1, at: .07 }); },
+    splash: function () { noise(.7, { from: 3000, to: 200, vol: .35 }); tone(300, .4, { type: 'sine', to: 90, vol: .1 }); },
+    key: function () { tone(1400 + Math.random() * 300, .025, { vol: .03 }); },
+    tick: function (low) { tone(low ? 880 : 660, .06, { vol: low ? .09 : .04 }); },
+    sonar: function () { tone(1180, 1.2, { type: 'sine', vol: .09 }); tone(1180, 1.2, { type: 'sine', vol: .035, at: .35 }); },
+    sink: function () { tone(220, 1.4, { type: 'triangle', to: 55, vol: .12 }); noise(1.4, { from: 900, to: 120, vol: .12 }); },
+    win: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { tone(f, .35, { type: 'square', vol: .07, at: i * .11 }); tone(f * 2, .3, { type: 'sine', vol: .04, at: i * .11 + .02 }); }); },
+    miss: function () { tone(330, .25, { vol: .08 }); tone(262, .25, { vol: .08, at: .22 }); tone(196, .5, { vol: .08, at: .44 }); },
+    fall: function () { tone(900, 1.6, { type: 'sawtooth', to: 70, vol: .07 }); noise(1.6, { from: 4000, to: 150, vol: .18, at: .1 }); }
+  };
+  $('sound').addEventListener('click', function () {
+    muted = !muted; this.textContent = muted ? '🔇' : '🔊'; this.setAttribute('aria-label', muted ? 'Turn sound on' : 'Mute sound');
+    if (!muted) SFX.blub();
+  });
+
+  /* --- little effects --- */
+  function blub(text) {
+    var r = shrimp.getBoundingClientRect(), b = document.createElement('span');
+    b.className = 'blub'; b.textContent = text || 'blub!'; b.style.left = (r.right - 4) + 'px'; b.style.top = (r.top - 12) + 'px';
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1200);
+  }
+  function bubbles(x, y, n) {
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('i'), s = 4 + Math.random() * 10;
+      b.className = 'bubble'; b.style.width = b.style.height = s + 'px';
+      b.style.left = (x + (Math.random() - .5) * 80) + 'px'; b.style.top = (y + Math.random() * 40) + 'px';
+      b.style.setProperty('--x', ((Math.random() - .5) * 60) + 'px'); b.style.setProperty('--t', (1.6 + Math.random() * 1.6) + 's');
+      b.style.animationDelay = (Math.random() * .6) + 's';
+      document.body.appendChild(b); setTimeout(function (el) { el.remove(); }.bind(null, b), 4000);
+    }
+  }
+  shrimp.addEventListener('click', function () { SFX.blub(); blub(); });
+  shrimp.style.pointerEvents = 'auto'; shrimp.style.cursor = 'pointer';
+
+  /* --- camera and gauges --- */
+  var depthNow = 0;
+  function camera(m) {
+    // keep the shrimp's depth in the upper part of the screen
+    var y = seaTop() + m * PX_PER_M - innerHeight * 0.45;
+    world.style.transform = 'translateY(' + (-Math.max(0, y)) + 'px)';
+    $('you').style.top = (m * PX_PER_M) + 'px';
+  }
+  function countTo(el, from, to, ms, fmt) {
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3), v = Math.round(from + (to - from) * e);
+      el.textContent = fmt(v); if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* --- matching an answer to a painting --- */
+  function clean(s) { return s.toLowerCase().replace(/&/g, ' and ').replace(/\buntitled\b/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|a|an|painting)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function dist(a, b) {
+    var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+    for (i = 1; i <= a.length; i++) { var prev = p[0]; p[0] = i; for (j = 1; j <= b.length; j++) { var tmp = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = tmp; } }
+    return p[b.length];
+  }
+  function match(raw) {
+    var a = clean(raw); if (!a) return null;
+    for (var i = 0; i < PAINTINGS.length; i++) {
+      var t = clean(PAINTINGS[i][0]), allow = t.length > 8 ? 2 : t.length > 4 ? 1 : 0;
+      if (a === t || dist(a, t) <= allow || (a.length >= 5 && t.indexOf(a) === 0) || (t.length >= 5 && a.indexOf(t) >= 0)) return PAINTINGS[i];
+    }
+    return null;
+  }
+
+  /* --- the game --- */
+  var timer = null, left = SECONDS, done = false;
+  $('go').addEventListener('click', function () {
+    audio(); SFX.splash();
+    $('intro').classList.add('gone'); document.body.classList.add('on');
+    shrimp.classList.remove('home'); camera(40); depthNow = 40; $('depth').textContent = '40m';
+    setTimeout(function () { bubbles(innerWidth * .14, innerHeight * .55, 10); blub(); SFX.blub(); }, 700);
+    setTimeout(function () { SFX.sonar(); $('prompt').classList.add('show'); $('answer').classList.add('show'); setTimeout(function () { $('field').focus(); }, 300); startClock(); }, 1500);
+  });
+  $('field').addEventListener('input', function () { SFX.key(); });
+
+  function startClock() {
+    var arc = $('arc'); left = SECONDS;
+    function draw() { $('secs').textContent = Math.ceil(left); arc.style.strokeDashoffset = 138.2 * (1 - left / SECONDS); $('timer').classList.toggle('low', left <= 5); }
+    draw();
+    timer = setInterval(function () {
+      left -= 1; draw();
+      if (left > 0) SFX.tick(left <= 5);
+      if (left <= 0) { clearInterval(timer); submit(''); }
+    }, 1000);
+  }
+
+  $('answer').addEventListener('submit', function (e) { e.preventDefault(); submit($('field').value); });
+
+  function submit(raw) {
+    if (done) return; done = true; clearInterval(timer);
+    raw = raw.trim(); $('field').blur();
+    $('prompt').classList.remove('show'); $('answer').classList.remove('show');
+    var hit = match(raw);
+    if (raw) {
+      var chip = document.createElement('div'); chip.className = 'chip'; chip.textContent = '“' + raw.toUpperCase() + '”';
+      chip.style.setProperty('--c', hit ? TIER.color : 'var(--miss)'); document.body.appendChild(chip);
+      chip.animate([{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,' + (hit ? 40 : 18) + 'vh)', opacity: 0 }], { duration: 1400, easing: 'ease-in', fill: 'forwards' });
+      bubbles(innerWidth / 2, innerHeight * .42, 16);
+      setTimeout(function () { chip.remove(); }, 1500);
+    }
+    if (hit) win(raw, hit); else lose(raw);
+  }
+
+  function showResult(html, color) {
+    var r = $('result'); r.style.setProperty('--c', color); r.innerHTML = html; requestAnimationFrame(function () { r.classList.add('show'); });
+  }
+
+  function win(raw, hit) {
+    SFX.sink();
+    view.classList.add('ds-shake');
+    var to = MAX_M; camera(to); countTo($('depth'), depthNow, to, 1600, function (v) { return v + 'm'; }); depthNow = to;
+    countTo($('score'), 0, TIER.score, 1600, String);
+    bubbles(innerWidth * .14, innerHeight * .5, 24);
+    setTimeout(function () {
+      SFX.win(); blub('wow!');
+      var list = PAINTINGS.map(function (p) { return '<li' + (p === hit ? ' class="hit"' : '') + '>' + String(p[1]).padStart(2, '0') + ' · ' + p[0] + (p === hit ? ' ★' : '') + '</li>'; }).join('');
+      showResult(
+        '<svg class="badge px" viewBox="0 0 18 13">' + shrimp.innerHTML + '</svg>' +
+        '<div class="tname">' + TIER.name + '</div>' +
+        '<div class="tans"></div>' +
+        '<div class="tpts"><b>+' + TIER.score + ' PTS</b> · sink ' + (TIER.score * 10).toLocaleString() + 'm</div>' +
+        '<div class="tsub">You actually know the work. Straight to the trench floor.</div>' +
+        '<ul class="works card"><small>ONE IN A KRILLION · ALL 10</small>' + list + '</ul>', TIER.color);
+      $('result').querySelector('.tans').textContent = '“' + raw + '” → ' + hit[0];
+      var next = $('next'); next.hidden = false; next.textContent = 'SEE THE PAINTING ▼';
+      next.href = GALLERY + '#work-' + String(hit[1]).padStart(2, '0');
+      requestAnimationFrame(function () { next.classList.add('show'); });
+    }, 1700);
+  }
+
+  function lose(raw) {
+    SFX.miss();
+    showResult(
+      '<div class="tname">NOTHING LANDED</div>' +
+      '<div class="tans">' + (raw ? '' : '—') + '</div>' +
+      '<div class="tpts"><b>+0 PTS</b></div>' +
+      '<div class="tsub">' + (raw ? 'never made it onto the wall.' : 'the clock beat you to it.') + ' Let the krill show you.</div>', 'var(--miss)');
+    if (raw) $('result').querySelector('.tans').textContent = '“' + raw + '”';
+    setTimeout(fall, 2200);
+  }
+
+  /* zero points: the shrimp loses its grip and tumbles all the way down to the work */
+  function fall() {
+    $('result').classList.remove('show'); blub('uh oh');
+    shrimp.classList.add('falling');
+    var r = shrimp.getBoundingClientRect();
+    SFX.fall();
+    camera(MAX_M); countTo($('depth'), depthNow, MAX_M, 1600, function (v) { return v + 'm'; });
+    shrimp.animate([
+      { transform: 'translate(0,0) rotate(0deg)' },
+      { transform: 'translate(' + (innerWidth * .2) + 'px,' + (innerHeight * .15) + 'px) rotate(200deg)', offset: .25 },
+      { transform: 'translate(' + (innerWidth * .32) + 'px,' + (innerHeight - r.top + 80) + 'px) rotate(900deg) scale(.6)' }
+    ], { duration: 1900, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+    var trail = setInterval(function () { var s = shrimp.getBoundingClientRect(); bubbles(s.left + s.width / 2, s.top, 2); }, 90);
+    setTimeout(function () { clearInterval(trail); $('blackout').classList.add('on'); }, 1600);
+    setTimeout(function () { location.href = GALLERY; }, 2900);
+  }
+
+  addEventListener('resize', function () { if (document.body.classList.contains('on')) camera(depthNow); });
+})();
+</script>
+</body>
+</html>
