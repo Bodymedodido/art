@@ -813,9 +813,16 @@ dialog nav a:hover { color: var(--cyan); }
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function startClock() {
-    var arc = $('arc');
-    function paint() { $('secs').textContent = Math.max(0, Math.ceil(left)); arc.style.strokeDashoffset = 150.8 * (1 - left / SECONDS); $('timer').classList.toggle('low', left <= 5); $('edge').classList.toggle('danger', left <= 5 && left > 0); }
-    left = SECONDS; paint();
+    var arc = $('arc'), t0 = performance.now();
+    function paint() { $('secs').textContent = Math.max(0, Math.ceil(left)); $('timer').classList.toggle('low', left <= 5); $('edge').classList.toggle('danger', left <= 5 && left > 0); }
+    // the ring drains continuously, every frame, until an answer is in or time is up
+    function ring(now) {
+      if (done) return;
+      var rem = Math.max(0, SECONDS - (now - t0) / 1000);
+      arc.style.strokeDashoffset = (150.8 * (1 - rem / SECONDS)).toFixed(2);
+      if (rem > 0) requestAnimationFrame(ring);
+    }
+    left = SECONDS; paint(); requestAnimationFrame(ring);
     clock = setInterval(function () { left -= 1; paint(); if (left > 0) SFX.tick(left <= 5); if (left <= 0) { clearInterval(clock); finish(null, $('field').value.trim()); } }, 1000);
   }
 
@@ -901,7 +908,7 @@ dialog nav a:hover { color: var(--cyan); }
     landedAt = d; camT = d + 30; $('dot').className = 'done';
     swarmMode = 'hold'; swarmHold = { x: W / 2, d: d };
     flash('rgba(255,209,102,.35)', 1, 220); act('celebrate', 1250); orbit = { x: W / 2, d: d };
-    var next = $('next'); next.href = GALLERY + '#work-' + String(hit[1]).padStart(2, '0'); $('nextwrap').hidden = false;
+    $('next').href = GALLERY; $('nextwrap').hidden = false;
     later(function () {
       // the krill turns gold and the score slams in
       gold = true; setSprite(true); mascot.classList.add('gold', 'gilding'); later(function () { mascot.classList.remove('gilding'); }, 1200);
