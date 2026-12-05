@@ -25,8 +25,7 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
     <h1>Your QR<br>sign</h1>
     <label for="kind">What the code opens</label>
     <select id="kind">
-      <option value="local">Daily Dive → portfolio, on my laptop (same Wi-Fi / hotspot)</option>
-      <option value="web">Daily Dive → portfolio, on the web (for wearing)</option>
+      <option value="web">Daily Dive → portfolio (opens on anyone's phone)</option>
       <option value="card">My contact card (no internet ever)</option>
     </select>
     <div id="address">
@@ -45,23 +44,20 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
 (function () {
   var NAME = 'TANMAY KARMARKAR';
   var CARD = 'BEGIN:VCARD\nVERSION:3.0\nN:Karmarkar;Tanmay\nFN:Tanmay Karmarkar\nTITLE:Painter\nTEL:+918310846487\nEMAIL:tanmay12dodido@gmail.com\nEND:VCARD';
-  var local = new URLSearchParams(location.search).getAll('u');
   var el = function (id) { return document.getElementById(id); };
   var kind = el('kind'), url = el('url'), headline = el('headline'), note = el('note'), save = el('save'), canvas = el('sign');
-  // The code opens Daily Dive first; its button leads on to the portfolio.
-  function dive(a) { return /^https?:\/\/\S+\/$/i.test(a) ? a + 'dive.html' : a; }
-  var saved = { local: dive(local[0] || ''), web: '' };
-  try { saved.web = dive(localStorage.getItem('web-url') || ''); } catch (e) {}
-  if (/^https:$/.test(location.protocol)) { saved.web = dive(location.href.replace(/qr\.html.*$/, '')); }
-  kind.value = local.length ? 'local' : saved.web ? 'web' : 'card';
-  var words = { local: 'SEE MY ART', web: 'SCAN MY ART', card: 'BUY MY ART' };
+  // The code opens the public Daily Dive page, which works on any phone; its button leads on to the portfolio.
+  var PUBLIC = 'https://bodymedodido.github.io/art/dive.html';
+  var saved = { web: PUBLIC };
+  kind.value = 'web';
+  var words = { web: 'SCAN MY ART', card: 'BUY MY ART' };
 
   function isPrivate(a) { return /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[^\/]+\.local\b)/i.test(a); }
 
   function change() {
     el('address').hidden = kind.value === 'card';
     url.value = saved[kind.value] || '';
-    url.placeholder = kind.value === 'web' ? 'https://your-name.example/' : 'Run Start Portfolio to fill this in';
+    url.placeholder = PUBLIC;
     headline.value = words[kind.value];
     draw();
   }
@@ -69,10 +65,9 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
   function draw() {
     var k = kind.value, text = k === 'card' ? CARD : url.value.trim(), message = '', ok = true;
     if (k === 'card') message = 'Scanning offers to save your name, phone and email. Works with no signal. It does not show the paintings.';
-    else if (!/^https?:\/\/\S+\.?\S*/i.test(text)) { ok = false; message = k === 'web' ? 'Paste the https address of your hosted portfolio.' : 'Open this page with Start Portfolio so the address fills in.'; }
-    else if (k === 'web' && isPrivate(text)) { ok = false; message = 'That address only exists on your own network. Strangers cannot open it.'; }
-    else if (k === 'web') message = (/dive\.html/i.test(text) ? 'Opens Daily Dive, which leads on to the portfolio. ' : '') + (/^https:/i.test(text) ? 'Test with a phone on mobile data before printing.' : 'Use an https address so phones can save the portfolio for offline viewing.');
-    else message = 'For showing a buyer in person. The phone must be on the same Wi-Fi or hotspot as this laptop. Do not print this one: the address changes.';
+    else if (!/^https?:\/\/\S+\.?\S*/i.test(text)) { ok = false; message = 'Paste the https address of your hosted portfolio.'; }
+    else if (isPrivate(text)) { ok = false; message = 'That address only exists on your own network. Strangers cannot open it.'; }
+    else message = (/dive\.html/i.test(text) ? 'Opens Daily Dive on anyone\'s phone, then leads on to the portfolio. ' : '') + (/^https:/i.test(text) ? 'Works on mobile data or any Wi-Fi.' : 'Use an https address so phones can save the portfolio for offline viewing.');
 
     var c = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
     c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
@@ -103,7 +98,6 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
   kind.addEventListener('change', change);
   url.addEventListener('input', function () {
     saved[kind.value] = url.value;
-    if (kind.value === 'web') { try { localStorage.setItem('web-url', url.value); } catch (e) {} }
     draw();
   });
   headline.addEventListener('input', function () { words[kind.value] = headline.value; draw(); });
