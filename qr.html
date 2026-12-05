@@ -25,8 +25,8 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
     <h1>Your QR<br>sign</h1>
     <label for="kind">What the code opens</label>
     <select id="kind">
-      <option value="local">Portfolio on my laptop (same Wi-Fi / hotspot)</option>
-      <option value="web">Portfolio on the web (for wearing)</option>
+      <option value="local">Daily Dive → portfolio, on my laptop (same Wi-Fi / hotspot)</option>
+      <option value="web">Daily Dive → portfolio, on the web (for wearing)</option>
       <option value="card">My contact card (no internet ever)</option>
     </select>
     <div id="address">
@@ -48,9 +48,11 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
   var local = new URLSearchParams(location.search).getAll('u');
   var el = function (id) { return document.getElementById(id); };
   var kind = el('kind'), url = el('url'), headline = el('headline'), note = el('note'), save = el('save'), canvas = el('sign');
-  var saved = { local: local[0] || '', web: '' };
-  try { saved.web = localStorage.getItem('web-url') || ''; } catch (e) {}
-  if (/^https:$/.test(location.protocol)) { saved.web = location.href.replace(/qr\.html.*$/, ''); }
+  // The code opens Daily Dive first; its button leads on to the portfolio.
+  function dive(a) { return /^https?:\/\/\S+\/$/i.test(a) ? a + 'dive.html' : a; }
+  var saved = { local: dive(local[0] || ''), web: '' };
+  try { saved.web = dive(localStorage.getItem('web-url') || ''); } catch (e) {}
+  if (/^https:$/.test(location.protocol)) { saved.web = dive(location.href.replace(/qr\.html.*$/, '')); }
   kind.value = local.length ? 'local' : saved.web ? 'web' : 'card';
   var words = { local: 'SEE MY ART', web: 'SCAN MY ART', card: 'BUY MY ART' };
 
@@ -69,7 +71,7 @@ canvas { width: 100%; height: auto; display: block; background: #fff; }
     if (k === 'card') message = 'Scanning offers to save your name, phone and email. Works with no signal. It does not show the paintings.';
     else if (!/^https?:\/\/\S+\.?\S*/i.test(text)) { ok = false; message = k === 'web' ? 'Paste the https address of your hosted portfolio.' : 'Open this page with Start Portfolio so the address fills in.'; }
     else if (k === 'web' && isPrivate(text)) { ok = false; message = 'That address only exists on your own network. Strangers cannot open it.'; }
-    else if (k === 'web') message = /^https:/i.test(text) ? 'Test with a phone on mobile data before printing.' : 'Use an https address so phones can save the portfolio for offline viewing.';
+    else if (k === 'web') message = (/dive\.html/i.test(text) ? 'Opens Daily Dive, which leads on to the portfolio. ' : '') + (/^https:/i.test(text) ? 'Test with a phone on mobile data before printing.' : 'Use an https address so phones can save the portfolio for offline viewing.');
     else message = 'For showing a buyer in person. The phone must be on the same Wi-Fi or hotspot as this laptop. Do not print this one: the address changes.';
 
     var c = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
